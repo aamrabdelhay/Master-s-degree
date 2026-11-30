@@ -220,6 +220,57 @@ function migrateExamSchedule(site: SiteData): SiteData {
   };
 }
 
+
+const EXAM_DETAILS_MIGRATION = 'exam-formats-and-syllabi-2026-v1';
+
+/** تحديث شكل الامتحان والمقرر مرة واحدة مع الحفاظ على البيانات الأخرى والملغي الحالي للمدني. */
+function migrateExamDetails(site: SiteData): SiteData {
+  const migrations = site.migrations ?? [];
+  if (migrations.includes(EXAM_DETAILS_MIGRATION)) return site;
+
+  const execution = site.subjects.find((entry) =>
+    entry.name.includes('التنفيذ الجبري') || entry.name.includes('مرافعات'),
+  );
+  const privateInternational = site.subjects.find((entry) => entry.name.includes('الدولي الخاص'));
+  const advancedCivil = site.subjects.find((entry) => entry.name.includes('المدني مع التعمق'));
+
+  const subjects = site.subjects.map((entry) => {
+    if (execution && entry.id === execution.id) {
+      return {
+        ...entry,
+        examFormat: '4 أسئلة إجبارية',
+        groups: DEFAULT_EXECUTION_GROUPS.map((group) => ({
+          ...group,
+          items: group.items.map((item) => ({ ...item })),
+        })),
+      };
+    }
+    if (privateInternational && entry.id === privateInternational.id) {
+      return {
+        ...entry,
+        examFormat: '4 أسئلة — نختار 2',
+        curriculum: 'من ص 49 إلى ص 157\\nمن ص 172 إلى ص 195',
+        cancelled: 'من ص 1 إلى ص 48\\nمن ص 158 إلى ص 171\\nمن ص 196 إلى نهاية الكتاب',
+      };
+    }
+    if (advancedCivil && entry.id === advancedCivil.id) {
+      return {
+        ...entry,
+        curriculum: 'من أول الكتاب حتى صفحة 262',
+        // لا نغيّر حقل الملغي؛ يظل كما هو مسجل حاليًا.
+      };
+    }
+    return entry;
+  });
+
+  return {
+    ...site,
+    subjects,
+    migrations: [...migrations, EXAM_DETAILS_MIGRATION],
+    updatedAt: new Date().toISOString(),
+  };
+}
+
 export type AuthRecord = {
   passwordHash: string;
   createdAt: string;
@@ -243,7 +294,7 @@ export async function getSite(): Promise<SiteData> {
     const executionMigrated = migrateExecutionTopics(site);
     const groupsMerged = mergeExecutionTopicGroups(executionMigrated);
     const consumerMigrated = migrateConsumerProtectionTopics(groupsMerged);
-    const migrated = migrateExamSchedule(replaceExecutionTopicsWithSix(consumerMigrated));
+    const migrated = migrateExamDetails(migrateExamSchedule(replaceExecutionTopicsWithSix(consumerMigrated)));
     if (migrated !== site) {
       // ترحيل آمن لمرة واحدة: إذا تعذر الحفظ نعرض البيانات المهاجرة مؤقتًا ولا نكسر الصفحة.
       try {
