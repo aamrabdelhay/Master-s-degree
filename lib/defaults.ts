@@ -16,7 +16,6 @@ export const DEFAULT_EXECUTION_GROUPS: QuestionGroup[] = [
       'الحجز التحفظي',
       'التنفيذ على العقار في ظل القواعد العامة والتمويل العقاري والاستثماري',
       'الدعاوى المرتبطة بالتنفيذ',
-      'التنفيذ العكسي',
     ].map((text, index) => ({
       id: `execution-topic-${index + 1}`,
       text,
