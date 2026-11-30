@@ -249,8 +249,8 @@ function migrateExamDetails(site: SiteData): SiteData {
       return {
         ...entry,
         examFormat: '4 أسئلة — نختار 2',
-        curriculum: 'من ص 49 إلى ص 157\\nمن ص 172 إلى ص 195',
-        cancelled: 'من ص 1 إلى ص 48\\nمن ص 158 إلى ص 171\\nمن ص 196 إلى نهاية الكتاب',
+        curriculum: 'من ص 49 إلى ص 157\nمن ص 172 إلى ص 195',
+        cancelled: 'من ص 1 إلى ص 48\nمن ص 158 إلى ص 171\nمن ص 196 إلى نهاية الكتاب',
       };
     }
     if (advancedCivil && entry.id === advancedCivil.id) {
